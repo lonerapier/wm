@@ -21,8 +21,10 @@ class Attention(nn.Module):
 
     def forward(self, x: torch.Tensor, is_causal: bool = False):
         B, N, C = x.shape
-        qkv = self.qkv(x).reshape(B, N, 3, self.n_heads, self.head_dim).permute(2, 0, 3, 1, 4)
-        q, k, v = qkv.unbind(0)
+        qkv = (
+            self.qkv(x).reshape(B, N, 3, self.n_heads, self.head_dim).permute(2, 0, 3, 1, 4)
+        )  # (3 B n_h N head_dim)
+        q, k, v = qkv.unbind(0)  # (B n_h N head_dim)
         out = F.scaled_dot_product_attention(
             q,
             k,
